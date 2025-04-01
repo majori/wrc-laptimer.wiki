@@ -1,0 +1,1 @@
+This page contains specifications for the data that WRC Laptimer stores for each session. This includes the final results of the session as well as reduced telemetry data.
