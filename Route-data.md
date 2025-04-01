@@ -4,7 +4,7 @@ This page contains specifications for the data that WRC Laptimer stores for each
 
 There are various locations around the world which house multiple different rally routes. The locations are stored in the database in the `locations` table.
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS locations (
   id USMALLINT PRIMARY KEY,
   name TEXT
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS locations (
 
 The individual routes are stored in the `routes` table.
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS routes (
   id USMALLINT PRIMARY KEY,
   name TEXT
@@ -24,14 +24,88 @@ CREATE TABLE IF NOT EXISTS routes (
 
 ## Heightmap
 
-For each stage, a heightmap is initialized after the first successfully completed session. The telemetry data of that session is used to initialize a heightmap with a suitable width and height. These heightmaps are stored in the `heightmaps` table. This table contains the highmap data in the following binary format:
+For each route, a heightmap is initialized after the first successfully completed session. The telemetry data of that session is used to initialize a heightmap with a suitable width and height. These heightmaps are stored in the `heightmaps` table.
 
-| 4 bytes   | 4 bytes    | 4 bytes         | 4 bytes         | 4 bytes |
-| --------- | ---------- | --------------- | --------------- | ------- |
-| Map width | Map height | Height at (0,0) | Height at (1,0) | ...ect  |
+```sql
+CREATE TABLE IF NOT EXISTS heightmaps (
+  id USMALLINT PRIMARY KEY,
+  route_id USMALLINT,
+  heightmap BINARY
+);
+```
 
-The map width and height are signed 4 byte integers (int32). The height values are 4 byte floating point numbers (float32). All numbers represent measures in meters.
+This table contains the highmap data as a [DuckDB blob](https://duckdb.org/docs/stable/sql/data_types/blob.html) in the following binary format:
 
-The initialized heightmap is initialized with a 100 meter margin to the bounding box of the telemetry data of the session.
+| Chunk             | Data                                                                 |
+|-------------------|----------------------------------------------------------------------|
+| 4 bytes (int32)   | Map width (meters)                                                   |
+| 4 bytes (int32)   | Map height (meters)                                                  |
+| 4 bytes (int32)   | X offset of the map origin compared to the telemetry origin (meters) |
+| 4 bytes (int32)   | Y offset of the map origin compared to the telemetry origin (meters) |
+| 4 bytes (float32) | Height at (0, 0) (meters)                                            |
+| 4 bytes (float32) | Height at (1, 0) (meters)                                            |
+| 4 bytes (float32) | Height at (2, 0) (meters)                                            |
+| etc.              |                                                                      |
 
-> TODO: Figure out the offset of the (0, 0) of the heightmap to the (0, 0) of the game telemetry coordinates.
+The initialized heightmap is initialized with a 200 meter margin to the bounding box of the telemetry data of the session.
+
+### Updating the heightmap
+
+For each point of car telemetry data received, if the surrounding heightmap points are either unset or at a higher elevation, set the height of the surrounding heightmap points to equal the `z` coordinate of the telemetry data point. Then propagate the change to the heightmap points surrounding the initial heightmap points according to the following logic, repeating the process until `HEIGHTMAP_UPDATE_DECAY ^ propagationSteps` is under `0.01`:
+
+1. If the heightmap point is still 0, set it to equal the `z` coordinate of the telemetry data point.
+2. Otherwise, set the heightmap point to `pointHeight += (vehicle_position_z - pointHeight) * (HEIGHTMAP_UPDATE_DECAY ^ propagationSteps)`.
+
+A heightmap point should never be updated so that its location, if previously set, is higher than what it was before.
+
+The heightmap update is done all at once at the end of every session.
+
+## Route path
+
+For each route, the 3D route path is stored. These points are taken at a set distance interval `ROUTE_PATH_POINT_INTERVAL`. This data is initialized after the first successfully completed session and is stored in the `route_points` table.
+
+```sql
+CREATE TABLE IF NOT EXISTS route_points (
+  id USMALLINT PRIMARY KEY,
+  route_id USMALLINT,
+  stage_distance UINTEGER,
+  times_measured UINTEGER,
+  x FLOAT,
+  y FLOAT,
+  z FLOAT,
+  avg_velocity FLOAT,
+  avg_acceleration FLOAT,
+  avg_throttle FLOAT,
+  avg_rpm FLOAT,
+  avg_breaking FLOAT,
+  avg_handbreak FLOAT,
+  avg_gear FLOAT
+);
+```
+
+The `avg_rpm` and `avg_gear` are averages of `current_value / max_value`. Both neutral and reverse gears are considered to have a current value of 0.
+
+### Updating the route points
+
+The telemetry data point `stage_current_distance` is used to pick two points so that the desired `stage_distance` value is between them. A weighted average of these points is then taken. The telemetry data of this averaged point is then added to the route point as a weighted average using the `times_measured` average. However, if the session yielded a new record time, a 70% weight is used for the new data point instead.
+
+After updating the route point, the respective `times_measured` value is incremented by one.
+
+The route point update is done all at once at the end of every session.
+
+## Route events
+
+Various events are stored for the routes. These are various interesting occurrences that took place at certain points of the track, including tire damage, terminal damage, retirement, returning back to the track, rapid deceleration (collision), etc. These are stored in the `route_events` table.
+
+```sql
+CREATE TABLE IF NOT EXISTS route_events (
+  id USMALLINT PRIMARY KEY,
+  route_id USMALLINT,
+  x FLOAT,
+  y FLOAT,
+  z FLOAT,
+  type USMALLINT
+);
+```
+
+Route events are added to the database table immediately after they have occurred.
