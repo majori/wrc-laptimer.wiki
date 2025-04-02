@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS routes (
 
 ## Heightmap
 
-For each route, a heightmap is initialized after the first successfully completed session. The telemetry data of that session is used to initialize a heightmap with a suitable width and height. The heightmap is initialized with a 200 meter margin to the bounding box of the telemetry data of the session. These heightmaps are stored in the `heightmaps` table.
+For each route, a heightmap is initialized after the first successfully completed session. The telemetry data of that session is used to initialize a heightmap with a suitable width and height. The heightmap is initialized with a 100 meter margin to the bounding box of the telemetry data of the session. These heightmaps are stored in the `heightmaps` table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS heightmaps (
