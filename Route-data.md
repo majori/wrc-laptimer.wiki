@@ -54,6 +54,8 @@ For each point of car telemetry data received, if the surrounding heightmap poin
 1. If the heightmap point is still 0, set it to equal the `z` coordinate of the telemetry data point.
 2. Otherwise, set the heightmap point to `pointHeight += (vehicle_position_z - pointHeight) * (HEIGHTMAP_UPDATE_DECAY ^ propagationSteps)`.
 
+> TODO: Improve the calculation so that the orientation of the car is taken into account.
+
 A heightmap point should never be updated so that its location, if previously set, is higher than what it was before.
 
 The heightmap update is done all at once at the end of every session.
