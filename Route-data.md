@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS routes (
 
 ## Heightmap
 
-For each route, a heightmap is initialized after the first successfully completed session. The telemetry data of that session is used to initialize a heightmap with a suitable width and height. These heightmaps are stored in the `heightmaps` table.
+For each route, a heightmap is initialized after the first successfully completed session. The telemetry data of that session is used to initialize a heightmap with a suitable width and height. The heightmap is initialized with a 200 meter margin to the bounding box of the telemetry data of the session. These heightmaps are stored in the `heightmaps` table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS heightmaps (
@@ -46,8 +46,6 @@ This table contains the highmap data as a [DuckDB blob](https://duckdb.org/docs/
 | 4 bytes (float32) | Height at (1, 0) (meters)                                            |
 | 4 bytes (float32) | Height at (2, 0) (meters)                                            |
 | etc.              |                                                                      |
-
-The initialized heightmap is initialized with a 200 meter margin to the bounding box of the telemetry data of the session.
 
 ### Updating the heightmap
 
