@@ -16,11 +16,10 @@ The individual routes are stored in the `routes` table.
 ```sql
 CREATE TABLE IF NOT EXISTS routes (
   id USMALLINT PRIMARY KEY,
+  location_id USMALLINT REFERENCES locations(id),
   name TEXT
 );
 ```
-
-> TODO: How is the location and route data connected?
 
 ## Heightmap
 
