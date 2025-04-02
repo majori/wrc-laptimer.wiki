@@ -72,7 +72,7 @@ Notable things regarding this data:
 - Y coordinate is up.
 - `stage_current_time` is in seconds.
 
-Telemetry data is received roughly 60 times per second, equivalent to the FPS with which the game is running. This is a lot of data and keeping it all in the database over the long term is not plausible. For that reason, separate session data is stored.
+Telemetry data is received roughly 60 times per second, equivalent to the FPS with which the game is running. This is a lot of data and keeping it all in the database over the long term is not plausible. For that reason, separate session data is stored for long term storage.
 
 ## Session
 
