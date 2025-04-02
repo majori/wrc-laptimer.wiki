@@ -75,7 +75,7 @@ For each route, the 3D route path is stored. These points are taken at a set dis
 
 ```sql
 CREATE TABLE IF NOT EXISTS route_points (
-  id USMALLINT PRIMARY KEY,
+  id UINTEGER PRIMARY KEY,
   route_id USMALLINT,
   stage_distance UINTEGER,
   x FLOAT,
@@ -99,13 +99,15 @@ The telemetry data point `stage_current_distance` is used to pick two points so 
 
 The route point update process is done all at once at the end of every **successful** session.
 
+If `ROUTE_PATH_POINT_INTERVAL` has changed and the amount of route points will change, the points are recreated to the database. Otherwise the points are updated.
+
 ## Route events
 
 Various events are stored for the routes. These are various interesting occurrences that took place at certain points of the track, including tire damage, terminal damage, retirement, returning back to the track, rapid deceleration (collision), etc. These are stored in the `route_events` table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS route_events (
-  id USMALLINT PRIMARY KEY,
+  id UINTEGER PRIMARY KEY,
   route_id USMALLINT,
   x FLOAT,
   y FLOAT,
