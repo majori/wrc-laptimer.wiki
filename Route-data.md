@@ -37,8 +37,8 @@ This table contains the highmap data as a [DuckDB blob](https://duckdb.org/docs/
 
 | Chunk             | Data                                                                 |
 |-------------------|----------------------------------------------------------------------|
-| 4 bytes (int32)   | Map width (meters)                                                   |
-| 4 bytes (int32)   | Map height (meters)                                                  |
+| 4 bytes (uint32)  | Map width (meters)                                                   |
+| 4 bytes (uint32)  | Map height (meters)                                                  |
 | 4 bytes (int32)   | X offset of the map origin compared to the telemetry origin (meters) |
 | 4 bytes (int32)   | Y offset of the map origin compared to the telemetry origin (meters) |
 
@@ -46,15 +46,15 @@ The header is followed by packets.
 
 | Chunk             | Data                                                                    |
 |-------------------|-------------------------------------------------------------------------|
-| 4 bytes (int32)   | The number of unset height values at this point                         |
-| 4 bytes (int32)   | The number of set height values at this point, the height values follow |
+| 4 bytes (uint32)  | The number of unset height values at this point                         |
+| 4 bytes (uint32)  | The number of set height values at this point, the height values follow |
 | 4 bytes (float32) | Height (meters)                                                         |
 | 4 bytes (float32) | Height (meters)                                                         |
 | 4 bytes (float32) | Height (meters)                                                         |
-| 4 bytes (int32)   | The number of unset height values at this point                         |
-| 4 bytes (int32)   | The number of set height values at this point, the height values follow |
+| 4 bytes (uint32)  | The number of unset height values at this point                         |
+| 4 bytes (uint32)  | The number of set height values at this point, the height values follow |
 | 4 bytes (float32) | Height (meters)                                                         |
-| 4 bytes (int32)   | The number of unset height values at this point                         |
+| 4 bytes (uint32)  | The number of unset height values at this point                         |
 | etc.              |                                                                         |
 
 ### Updating the heightmap
