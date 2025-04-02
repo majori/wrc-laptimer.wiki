@@ -69,7 +69,6 @@ CREATE TABLE IF NOT EXISTS route_points (
   id USMALLINT PRIMARY KEY,
   route_id USMALLINT,
   stage_distance UINTEGER,
-  times_measured UINTEGER,
   x FLOAT,
   y FLOAT,
   z FLOAT,
@@ -87,11 +86,9 @@ The `avg_rpm` and `avg_gear` are averages of `current_value / max_value`. Both n
 
 ### Updating the route points
 
-The telemetry data point `stage_current_distance` is used to pick two points so that the desired `stage_distance` value is between them. A weighted average of these points is then taken. The telemetry data of this averaged point is then added to the route point as a weighted average using the `times_measured` average. However, if the session yielded a new record time, a 70% weight is used for the new data point instead.
+The telemetry data point `stage_current_distance` is used to pick two points so that the desired `stage_distance` value is between them. A distance weighted average of these points is then taken. The telemetry data of this averaged point is then added to the route point as a weighted average using `1 / (2 * leaderboardPlacement)` as the weight of the new point. `leaderboardPlacement` is the placement of the new session on the route specific all time leaderboard, with the best placement being 1. If the placement is lower than 20, no route point update is carried out.
 
-After updating the route point, the respective `times_measured` value is incremented by one.
-
-The route point update is done all at once at the end of every session.
+The route point update process is done all at once at the end of every **successful** session.
 
 ## Route events
 
